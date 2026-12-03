@@ -1,7 +1,7 @@
 # dot_files
 
-My Neovim and zsh setup for macOS. Every setting is commented in the files
-themselves, so start there.
+My Neovim and zsh setup for macOS, plus the same prompt for PowerShell on
+Windows. Every setting is commented in the files themselves, so start there.
 
 The old Vim / bash / fish configs live in the [`old`](https://github.com/advelex/dot_files/tree/old) branch.
 
@@ -14,6 +14,7 @@ The old Vim / bash / fish configs live in the [`old`](https://github.com/advelex
 | `nvim/nvim-pack-lock.json` | | Exact plugin versions, written by `vim.pack` |
 | `zsh/prompt.zsh` | `~/.config/zsh/` | Two-line prompt with async git status, no plugins |
 | `zsh/zshrc` | append to `~/.zshrc` | Editor aliases (`vi`/`vim` → `nvim`), prompt, `ls` colours |
+| `powershell/Microsoft.PowerShell_profile.ps1` | `$PROFILE` | The same two-line prompt for Windows PowerShell 5.1 and PowerShell 7: no oh-my-posh, no Nerd Font |
 
 ## Setup on a new Mac
 
@@ -35,6 +36,23 @@ git config --global core.editor nvim
 ```
 
 Plugins install themselves the first time Neovim starts.
+
+## Setup on Windows (PowerShell prompt)
+
+```powershell
+git clone https://github.com/advelex/dot_files.git $HOME\dot_files
+New-Item -ItemType Directory -Force (Split-Path $PROFILE) | Out-Null
+if (Test-Path $PROFILE) { Copy-Item $PROFILE "$PROFILE.bak" }   # keep the old profile
+Copy-Item $HOME\dot_files\powershell\Microsoft.PowerShell_profile.ps1 $PROFILE
+```
+
+Open a new terminal to see it. If PowerShell says running scripts is
+disabled, allow your own scripts once with
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+
+Unlike the zsh version, git status runs in the foreground (PowerShell has no
+`zle -F`), but it gives up after 500 ms so the prompt never hangs. Keep the file
+saved as UTF-8 with BOM: Windows PowerShell 5.1 misreads UTF-8 without one.
 
 ## Most-used keys
 
