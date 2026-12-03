@@ -1,0 +1,18 @@
+# Portable part of ~/.zshrc. Append it to ~/.zshrc on a new machine (see README).
+# Machine-specific lines (e.g. what the Google Cloud SDK installer adds) are
+# not kept here.
+
+# Tools installed with `uv tool install`, pipx etc.
+export PATH="$HOME/.local/bin:$PATH"
+
+# Neovim everywhere: vi/vim open nvim, and programs that open an editor use it
+export EDITOR=nvim VISUAL=nvim
+alias vi=nvim vim=nvim vimdiff='nvim -d'
+
+# Prompt (options are documented at the top of the file)
+# PROMPT_TRANSIENT=1        # uncomment to collapse old prompts to "❯ cmd"
+source ~/.config/zsh/prompt.zsh
+
+# Colored ls (macOS/BSD ls): bold blue dirs, bold cyan symlinks, bold green executables
+export CLICOLOR=1
+export LSCOLORS="ExGxBxDxCxEgEdxbxgxcxd"
