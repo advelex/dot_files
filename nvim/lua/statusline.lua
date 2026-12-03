@@ -11,7 +11,7 @@
 --   E:1 W:2 ...... diagnostics, only when there are some
 --   main ......... git branch, read from .git/HEAD (no git process)
 --   lua .......... filetype; encoding and line endings only when they are
---                  not utf-8 / unix
+--                  not utf-8 / unix (dos on Windows)
 --   42:7 63% ..... line:column, position in the file
 --
 -- Windows that don't have focus get a dimmed line with just number and path.
@@ -130,7 +130,8 @@ function M.update_branch(buf)
     local gitdir = root .. '/.git'
     if fn.isdirectory(gitdir) == 0 then        -- worktree/submodule: .git is a file
       gitdir = (read_line(gitdir) or ''):match('^gitdir: (.+)') or gitdir
-      if gitdir:sub(1, 1) ~= '/' then gitdir = root .. '/' .. gitdir end
+      local absolute = gitdir:sub(1, 1) == '/' or gitdir:match('^%a:[/\\]')  -- C:/... on Windows
+      if not absolute then gitdir = root .. '/' .. gitdir end
     end
     local head = read_line(gitdir .. '/HEAD') or ''
     branch = head:match('^ref: refs/heads/(.+)') or head:sub(1, 7)
@@ -141,6 +142,12 @@ end
 -- RENDERING --------------------------------------------------------------------
 
 local function esc(s) return (s:gsub('%%', '%%%%')) end
+
+-- Splits a path after its last separator; Windows paths use \ as well as /
+local split_path = fn.has('win32') == 1 and '^(.*[/\\])([^/\\]*)$' or '^(.*/)([^/]*)$'
+
+-- Line endings worth showing are the ones that aren't this system's usual kind
+local default_fileformat = fn.has('win32') == 1 and 'dos' or 'unix'
 
 -- Returns the folder part and the file part of the buffer's display name
 local function name_parts(buf, win)
@@ -154,7 +161,7 @@ local function name_parts(buf, win)
   if name == '' then return '', '[No Name]' end
   local path = fn.fnamemodify(name, ':~:.')
   if #path > api.nvim_win_get_width(win) * 0.4 then path = fn.pathshorten(path) end
-  local dir, file = path:match('^(.*/)([^/]*)$')
+  local dir, file = path:match(split_path)
   return esc(dir or ''), esc(file or path)
 end
 
@@ -201,7 +208,7 @@ function M.render()
     if branch ~= '' then right[#right + 1] = esc(branch) end
     if bo.filetype ~= '' then right[#right + 1] = bo.filetype end
     if bo.fileencoding ~= '' and bo.fileencoding ~= 'utf-8' then right[#right + 1] = bo.fileencoding end
-    if bo.fileformat ~= 'unix' then right[#right + 1] = bo.fileformat end
+    if bo.fileformat ~= default_fileformat then right[#right + 1] = bo.fileformat end
   end
   right[#right + 1] = '%#StlText#%l:%c %#StlMuted#%P'
 

@@ -244,6 +244,14 @@ if ($env:ChocolateyInstall -and [IO.File]::Exists($ChocolateyProfile)) {
     }
 }
 
+# ---- Neovim everywhere: vi/vim open nvim, and programs that open an editor use it
+# (git reads EDITOR too, so commit messages open in Neovim from this shell)
+$env:EDITOR = 'nvim'
+$env:VISUAL = 'nvim'
+Set-Alias vi nvim
+Set-Alias vim nvim
+function vimdiff { nvim -d @args }
+
 # ---- Your own functions -----------------------------------------------------
 function lsd {
     param([string]$Path = ".")

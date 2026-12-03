@@ -1,5 +1,5 @@
 {
   "runtime.version": "LuaJIT",
-  "workspace.library": ["/opt/homebrew/share/nvim/runtime", "${3rd}/luv/library"],
+  "workspace.library": ["/opt/homebrew/share/nvim/runtime", "C:/Program Files/Neovim/share/nvim/runtime", "${3rd}/luv/library"],
   "workspace.checkThirdParty": false
 }

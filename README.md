@@ -1,7 +1,8 @@
 # dot_files
 
-My Neovim and zsh setup for macOS, plus the same prompt for PowerShell on
-Windows. Every setting is commented in the files themselves, so start there.
+My Neovim and zsh setup for macOS, plus the same Neovim config and prompt for
+PowerShell on Windows. Every setting is commented in the files themselves, so
+start there.
 
 The old Vim / bash / fish configs live in the [`old`](https://github.com/advelex/dot_files/tree/old) branch.
 
@@ -9,12 +10,12 @@ The old Vim / bash / fish configs live in the [`old`](https://github.com/advelex
 
 | Path | Goes to | What it is |
 |---|---|---|
-| `nvim/` | `~/.config/nvim/` | Neovim 0.12 config: built-in plugin manager (`vim.pack`), LSP, fzf-lua, custom statusline |
+| `nvim/` | `~/.config/nvim/` (Windows: `%LOCALAPPDATA%\nvim`) | Neovim 0.12 config: built-in plugin manager (`vim.pack`), LSP, fzf-lua, custom statusline |
 | `nvim/lua/statusline.lua` | | Small dependency-free statusline (mode, buffer number, path, git branch, diagnostics) |
 | `nvim/nvim-pack-lock.json` | | Exact plugin versions, written by `vim.pack` |
 | `zsh/prompt.zsh` | `~/.config/zsh/` | Two-line prompt with async git status, no plugins |
 | `zsh/zshrc` | append to `~/.zshrc` | Editor aliases (`vi`/`vim` → `nvim`), prompt, `ls` colours |
-| `powershell/Microsoft.PowerShell_profile.ps1` | `$PROFILE` | The same two-line prompt for Windows PowerShell 5.1 and PowerShell 7: no oh-my-posh, no Nerd Font |
+| `powershell/Microsoft.PowerShell_profile.ps1` | `$PROFILE` | The same two-line prompt for Windows PowerShell 5.1 and PowerShell 7 (no oh-my-posh, no Nerd Font), and the same `vi`/`vim` → `nvim` aliases |
 
 ## Setup on a new Mac
 
@@ -36,6 +37,32 @@ git config --global core.editor nvim
 ```
 
 Plugins install themselves the first time Neovim starts.
+
+## Setup on Windows (Neovim)
+
+The same `nvim/` folder works on Windows 11; the few Windows differences are
+handled in the files.
+
+```powershell
+# Tools (Neovim's installer asks for admin rights once; the rest don't)
+winget install Neovim.Neovim junegunn.fzf sharkdp.fd BurntSushi.ripgrep.MSVC
+# Language servers (see the LSP section of nvim/init.lua; npm comes with Node.js)
+winget install astral-sh.ruff LuaLS.lua-language-server Hashicorp.TerraformLanguageServer
+npm install -g typescript pyright vscode-langservers-extracted yaml-language-server
+
+# Config: %LOCALAPPDATA%\nvim points to the repo (a junction needs no admin rights)
+git clone https://github.com/advelex/dot_files.git $HOME\dot_files
+New-Item -ItemType Junction -Path $env:LOCALAPPDATA\nvim -Target $HOME\dot_files\nvim
+```
+
+Open a new terminal so the updated PATH is picked up. Plugins install themselves
+the first time Neovim starts. The clipboard works out of the box: Neovim's
+installer includes `win32yank`. The PowerShell profile below adds the `vi`/`vim`
+aliases and makes git open Neovim for commit messages.
+
+Run these from your own terminal (Windows Terminal or PowerShell), not from a
+terminal inside a Microsoft Store app: Windows silently redirects what such apps
+create under `AppData` to a private copy that other programs can't see.
 
 ## Setup on Windows (PowerShell prompt)
 

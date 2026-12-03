@@ -17,7 +17,7 @@ vim.pack.add({
   'https://github.com/tpope/vim-repeat',           -- lets . repeat surround edits
   'https://github.com/cryptomilk/nightcity.nvim',  -- true-colour scheme inspired by inkpot
   'https://github.com/neovim/nvim-lspconfig',      -- ready-made language server settings
-  'https://github.com/ibhagwan/fzf-lua',           -- fuzzy finder (needs brew: fzf fd ripgrep)
+  'https://github.com/ibhagwan/fzf-lua',           -- fuzzy finder (needs fzf fd ripgrep, see README)
 }, { confirm = false })
 
 -- Colour scheme: change the name here to switch, or try one live with
@@ -41,7 +41,7 @@ opt.number = true                           -- line numbers...
 opt.relativenumber = true                   -- ...counted from the cursor (handy for 5j, d3k)
 opt.ignorecase = true                       -- case-insensitive search...
 opt.smartcase = true                        -- ...unless there are capitals
-opt.clipboard = 'unnamedplus'               -- yank/paste use the macOS clipboard
+opt.clipboard = 'unnamedplus'               -- yank/paste use the system clipboard
 opt.path:append('**')                       -- :find searches subfolders
 opt.listchars = { tab = '▸ ', eol = '¬' }   -- shown with <Leader>i
 require('statusline').setup()               -- see lua/statusline.lua
@@ -198,8 +198,9 @@ autocmd('FileType', {
 vim.filetype.add({ extension = { asm = 'nasm' } })
 
 -- LSP (language servers) -------------------------------------------------------
--- Servers are installed with Homebrew; nvim-lspconfig supplies their settings.
--- To add one: brew install it, then add its name to the list below.
+-- Servers are installed with Homebrew (on Windows: winget and npm, see README);
+-- nvim-lspconfig supplies their settings.
+-- To add one: install it, then add its name to the list below.
 -- All names: https://github.com/neovim/nvim-lspconfig/blob/master/doc/configs.md
 --
 -- Keys (Neovim defaults, active when a server is running):
@@ -210,7 +211,9 @@ vim.filetype.add({ extension = { asm = 'nasm' } })
 -- pyright: use the project's .venv (uv, poetry) when there is one
 vim.lsp.config('pyright', {
   on_init = function(client)
-    local python = client.root_dir and client.root_dir .. '/.venv/bin/python'
+    -- a Windows venv keeps python.exe in Scripts\ instead of bin/
+    local venv_python = vim.fn.has('win32') == 1 and '/.venv/Scripts/python.exe' or '/.venv/bin/python'
+    local python = client.root_dir and client.root_dir .. venv_python
     if python and vim.uv.fs_stat(python) then
       client.settings.python = vim.tbl_extend('force', client.settings.python or {}, { pythonPath = python })
       client:notify('workspace/didChangeConfiguration', { settings = client.settings })
@@ -264,5 +267,6 @@ opt.winborder = 'rounded'                  -- borders on hover and problem popup
 
 -- COMMANDS --------------------------------------------------------------------
 
--- Build a 'tags' file for the project (needs: brew install universal-ctags)
+-- Build a 'tags' file for the project (needs: brew install universal-ctags,
+-- on Windows: winget install UniversalCtags.Ctags)
 vim.api.nvim_create_user_command('MakeTags', '!ctags -R .', {})
