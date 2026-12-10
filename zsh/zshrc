@@ -1,6 +1,7 @@
-# Portable part of ~/.zshrc. Append it to ~/.zshrc on a new machine (see README).
-# Machine-specific lines (e.g. what the Google Cloud SDK installer adds) are
-# not kept here.
+# Portable part of ~/.zshrc, loaded by `source ~/dot_files/zsh/zshrc` at the end
+# of ~/.zshrc (see README), so edits here apply to every new shell.
+# Machine-specific lines (e.g. what the Google Cloud SDK installer adds) stay in
+# ~/.zshrc and are not kept here.
 
 # Tools installed with `uv tool install`, pipx etc.
 export PATH="$HOME/.local/bin:$PATH"
@@ -16,3 +17,35 @@ source ~/.config/zsh/prompt.zsh
 # Colored ls (macOS/BSD ls): bold blue dirs, bold cyan symlinks, bold green executables
 export CLICOLOR=1
 export LSCOLORS="ExGxBxDxCxEgEdxbxgxcxd"
+
+# fzf: fuzzy finder key bindings (needs fzf and fd, see README)
+#   Ctrl+T  insert file path(s) at the cursor  (Tab to multi-select)
+#   Ctrl+R  fuzzy search command history  (Ctrl+R again: recent first / best match first)
+#   Alt+C   cd into a subdirectory  (needs Option as Meta, see README)
+#   **<Tab> fuzzy completion, e.g. `nvim **<Tab>`
+# fd lists files: fast, includes dotfiles, skips .git and anything in .gitignore
+export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
+export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+export FZF_CTRL_T_OPTS="--preview 'head -100 {}' --preview-window=right,60%,border-left"
+export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
+export FZF_ALT_C_OPTS="--preview 'ls -G {}'"
+export FZF_DEFAULT_OPTS='--height 40% --layout=reverse --border'
+# (only with a terminal: without one fzf's setup prints "can't change option: zle")
+if [[ -t 0 ]] && (( $+commands[fzf] )); then source <(fzf --zsh); fi
+
+# History: keep 50k commands, share them between open terminals right away,
+# drop older duplicates. Start a command with a space to keep it out of history.
+HISTFILE=~/.zsh_history
+HISTSIZE=50000
+SAVEHIST=50000
+setopt SHARE_HISTORY HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE HIST_REDUCE_BLANKS
+
+# Grey suggestions from history as you type (brew install zsh-autosuggestions):
+# →, End or Ctrl+E accepts all of it, Alt+→ accepts one word. zsh is in vi mode
+# because EDITOR=nvim, where End, Ctrl+E and Alt+→ do nothing by default, so
+# they are bound here. Keep this at the end of the file.
+_zas=${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+if [[ -r $_zas ]]; then source $_zas; fi
+unset _zas
+bindkey -M viins '^[[F' end-of-line '^[OF' end-of-line '^E' end-of-line
+bindkey -M viins '^[[1;3C' forward-word '^[f' forward-word

@@ -18,6 +18,7 @@ vim.pack.add({
   'https://github.com/cryptomilk/nightcity.nvim',  -- true-colour scheme inspired by inkpot
   'https://github.com/neovim/nvim-lspconfig',      -- ready-made language server settings
   'https://github.com/ibhagwan/fzf-lua',           -- fuzzy finder (needs fzf fd ripgrep, see README)
+  'https://github.com/MeanderingProgrammer/render-markdown.nvim',  -- pretty markdown in the buffer
 }, { confirm = false })
 
 -- Colour scheme: change the name here to switch, or try one live with
@@ -153,6 +154,31 @@ map('n', '<Leader>s', pick('lsp_document_symbols'), { desc = 'Symbols in file' }
 map('n', '<Leader>S', pick('lsp_live_workspace_symbols'), { desc = 'Symbols in project' })
 map('n', '<Leader>h', pick('helptags'), { desc = 'Search help' })
 map('n', "<Leader>'", pick('resume'), { desc = 'Reopen last picker' })
+
+-- MARKDOWN (render-markdown.nvim) ---------------------------------------------
+-- Shows headings, lists, checkboxes, tables and code blocks formatted right in
+-- the buffer. The line under the cursor turns back into raw text for editing,
+-- and insert mode shows everything raw. Uses the markdown parsers bundled
+-- with Neovim, so nothing else is needed.
+-- <Leader>m turns it on/off; :RenderMarkdown <Tab> lists more commands.
+--
+-- The plugin's default icons need a Nerd Font, which isn't installed, so
+-- plain Unicode is used below. After `brew install --cask font-jetbrains-mono-nerd-font`
+-- (and choosing it in the terminal), delete the heading/checkbox/code/sign
+-- lines to get the fancier defaults.
+require('render-markdown').setup({
+  heading = { icons = { '# ', '## ', '### ', '#### ', '##### ', '###### ' } },
+  checkbox = {
+    unchecked = { icon = '☐ ' },
+    checked = { icon = '☑ ' },
+  },
+  code = { language_icon = false },         -- the language name is still shown
+  sign = { enabled = false },               -- no heading/code icons in the sign column
+  latex = { enabled = false },              -- would need: pip install pylatexenc
+  html = { enabled = false },               -- (comments/tags) would need the html parser
+  yaml = { enabled = false },               -- (front matter) would need the yaml parser
+})
+map('n', '<Leader>m', '<Cmd>RenderMarkdown toggle<CR>', { desc = 'Markdown rendering on/off' })
 
 -- AUTOCOMMANDS ----------------------------------------------------------------
 
